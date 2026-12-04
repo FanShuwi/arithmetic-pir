@@ -42,6 +42,9 @@ With their fair bits supplied as inputs, the query circuits use only \(0,1,+,-,\
 
 This answers the asymptotic improvement question for the field-element communication measure in \cite{ais}. Dvir and Gopi obtained this communication scale for standard bit PIR. After Theorem~2 they also allow database symbols in the composite ring $\Z_m$ associated with their matching vectors, and in \S4.1 they describe implementations over $\Z_6$ and $\F_3$ \cite{dg}. Here the same circuits recover arbitrary elements of every finite database field.
 
+\paragraph{Research contributions.}
+Runsen WANG selected the two-server question of Applebaum, Ishai and Shechter and directed the investigation. ChatGPT (Work mode) found the initial eleven-subset construction with \(O(N^{3/11})\) communication and devised its exact sampler using fair bits. OpenAI Codex gave an independent proof of the subpolynomial bound in Theorem~\ref{thm:main} using integer interpolation and B\'ezout's identity. Codex also implemented the circuits, checked selected lemmas in Lean, and drafted the manuscript. ChatGPT (Work mode) independently rederived the general bound and checked the comparison with prior work.
+
 \section{Two integer multiples of a coordinate}
 Fix distinct primes \(p,q\) and put \(L=pq-1\). Take the smallest \(m\ge L\) with \(\binom mL\ge N\); label the positions by the first \(N\) distinct \(L\)-subsets \(S_1,\ldots,S_N\) of \([m]\) in lexicographic order.
 For \(0\le d\le L\), let \(\phi_d(S)_E=\ind{E\subseteq S}\) for every \(d\)-subset \(E\) of \([m]\), including \(E=\varnothing\) when \(d=0\).

@@ -6,4 +6,10 @@ A one-round protocol retrieves one of $N$ replicated field elements with perfect
 
 This improves the cube-root upper bound in the arithmetic model of [Applebaum, Ishai, and Shechter](https://eprint.iacr.org/2026/1224). [Dvir and Gopi](https://arxiv.org/abs/1407.6692) already achieved this asymptotic scale for standard bit PIR and described related constructions over selected rings and fields. The protocol builds on the shift, reply difference, and contraction used by [Alon, Beimel, and Lasri](https://eprint.iacr.org/2024/1599). Integer cancellation allows recovery in every database characteristic.
 
-Version 0.1.1.
+## Research contributions
+
+Runsen WANG selected the question of Applebaum, Ishai, and Shechter and directed the investigation. ChatGPT (Work mode) found the initial $O(N^{3/11})$ construction on eleven-element subsets and devised its exact fair-bit sampler.
+
+OpenAI Codex gave an independent proof of the subpolynomial bound using integer interpolation and Bézout's identity. It implemented the circuits, checked selected lemmas in Lean, and drafted the manuscript. ChatGPT (Work mode) independently rederived the general bound and checked the comparison with prior work.
+
+Version 0.1.2.
