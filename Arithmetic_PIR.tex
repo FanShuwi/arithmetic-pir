@@ -41,6 +41,7 @@ With their fair bits supplied as inputs, the query circuits use only \(0,1,+,-,\
 \end{theorem}
 
 This answers the asymptotic improvement question for the field-element communication measure in \cite{ais}. Dvir and Gopi obtained this communication scale for standard bit PIR. After Theorem~2 they also allow database symbols in the composite ring $\Z_m$ associated with their matching vectors, and in \S4.1 they describe implementations over $\Z_6$ and $\F_3$ \cite{dg}. Here the same circuits recover arbitrary elements of every finite database field.
+If the uploads contain \(U\) coordinates in total and the downloads contain \(V\), the AIS cost is \(U+V\) field elements. With a fixed \(b_F\)-bit encoding of \(F\), we can send the same messages in \(U+b_F V\) bits because every upload coordinate is a bit.
 
 \paragraph{Research contributions.}
 Runsen WANG selected the two-server question of Applebaum, Ishai and Shechter and directed the investigation. ChatGPT (Work mode) found the initial eleven-subset construction with \(O(N^{3/11})\) communication and devised its exact sampler using fair bits. OpenAI Codex gave an independent proof of the subpolynomial bound in Theorem~\ref{thm:main} using integer interpolation and B\'ezout's identity. Codex also implemented the circuits, checked selected lemmas in Lean, and drafted the manuscript. ChatGPT (Work mode) independently rederived the general bound and checked the comparison with prior work.
@@ -138,8 +139,9 @@ The generator can use trial division for \(p,q\) and exact binomial comparisons 
 
 Translate Boolean operations on known bits by \(1-z\) and multiplication for negation and conjunction. Comparisons with the binary target select the desired public label. Bucket arithmetic operates on bit digits; selectors in \eqref{eq:answer} multiply database elements by coefficients. Decoding recomputes \(\beta\) from the index and retained seed. All loops described above can be unrolled with polynomially many gates, also for the naive per-column, per-coordinate accumulation. For an arbitrary fixed field-valued query, the arithmetized selectors still depend on the query alone. Thus the answer is linear in \(x\) even on inputs outside the honest support. The decoder is linear in the answer wires for every fixed index and seed. This also proves the claimed database degree for arbitrary fixed query pairs under the convention in \cite[Def.~2.3, Rem.~3.2, \S5.1]{ais}.
 
+\clearpage
 \section{An eleven-subset example}
-Use \(L=11\), with two address gates chosen as follows. The labels, answer rule and bucket difference are the same as above. Each branch runs over every database field.
+For \(P=p^e\), the last \(e\) base-\(p\) digits of \(P-1\) are all \(p-1\), so Lucas's theorem gives \(\binom{T}{P-1}\equiv\ind{T\bmod P=P-1}\pmod p\). Take periods \(P=4\), \(Q=3\) over \(\F_2\), \(\F_3\), respectively. Then \(L=PQ-1=11\) and the incidence orders are \(3\) and \(2\).
 \[
 \begin{array}{ccll}
 \toprule
@@ -150,9 +152,7 @@ Use \(L=11\), with two address gates chosen as follows. The labels, answer rule 
 \bottomrule
 \end{array}
 \]
-Indeed \(\binom T3\bmod2\) is nonzero exactly when the two lowest digits of \(T\) are both one, and \(\binom T2\bmod3\) is nonzero exactly when \(T\bmod3=2\). As rational polynomials,
-\(g_2=(T-3)(T-7)\) and \(g_3=(T-2)(T-5)(T-8)/2\).
-The circuitry uses the integer binomial coefficients in the table. The two outputs are \(32x_i\) and \(81x_i\); \(17\cdot81-43\cdot32=1\).
+For \(h+1\) nodes spaced by \(P\), the determinant in Lemma~\ref{lem:integer} is \(P^{\binom{h+1}{2}}\), giving adjugate scales \(4^3=64\) and \(3^6=729\) here. The table expands \((T-3)(T-7)\) and \((T-2)(T-5)(T-8)/2\) with integer coefficients in the binomial basis. At \(T=11\) these give the smaller scales \(32\) and \(81\), with \(17\cdot81-43\cdot32=1\).
 Writing \(F_e=\sum_{d=0}^e\binom md\), each upload uses \(\binom m3+2\binom m2\) coordinates and each download uses \(2F_2+3F_3\). The total is \(O(N^{3/11})\).
 
 \paragraph{Relation to matching-vector PIR.}
@@ -164,8 +164,7 @@ Alon, Beimel and Lasri (ABL) already use the query shift, difference of replies 
 Their hypotheses kill every off-diagonal coefficient and make the diagonal a known nonzero element of \(\F_{p_1}\). Although their stated decoder tests zero on a bit database, normalizing this diagonal immediately recovers arbitrary data in any extension of \(\F_{p_1}\). Across characteristics, a coefficient vanishing modulo \(p_1\) may be a nonzero integer multiple of \(p_1\). Lemma~\ref{lem:integer} makes moving off-target weights vanish in \(\Z\) and produces coprime diagonal scales. These are the identities that allow a single circuit family for all database fields.
 
 \paragraph{An alternative choice of integer coefficients.}
-The same circuit construction admits a smaller diagonal scale. Put \(P(T)=\prod_{j=1}^h(T-(jp-1))\) and \(b=h!/p^{v_p(h!)}\), where \(v_p\) is the exponent of \(p\) in an integer.
-For every prime \(\ell\ne p\) and \(e\ge1\), at least \(\lfloor h/\ell^e\rfloor\) factors of \(P(T)\) are divisible by \(\ell^e\), since their step \(p\) is invertible modulo \(\ell^e\). Thus \(b\mid P(T)\) for all integers \(T\). Taking successive forward differences at zero of \(P/b\) gives integer coefficients in the basis \(\binom Td\): the expansion agrees at \(0,\ldots,h\), hence identically by degree. Its value at \(L\) is \(p^{h+v_p(h!)}\). This implements the same zero pattern, and the two smaller scales are again coprime. The sampler and all four message lengths are unchanged.
+For period \(P=p^e\) and target node \(L=(h+1)P-1\), put \(W(T)=\prod_{j=1}^h(T-(jP-1))\) and \(b=h!/p^{v_p(h!)}\), where \(v_p\) denotes the exponent of \(p\). For every prime \(\ell\ne p\) and \(k\ge1\), at least \(\lfloor h/\ell^k\rfloor\) factors are divisible by \(\ell^k\), since \(P\) is invertible modulo \(\ell^k\). Hence \(b\mid W(T)\) for every integer \(T\). The forward differences of \(W/b\) at zero give its integer coefficients in the basis \(\binom Td\). At the target, \(W(L)/b=P^h p^{v_p(h!)}\). This gives the table's weights for \((P,h)=(4,2)\) and \((3,3)\). Branches with distinct address primes still have coprime scales and use the same four message lengths at the chosen periods.
 
 \begin{thebibliography}{9}
 \bibitem{ais} B. Applebaum, Y. Ishai and S. Shechter. \emph{On Arithmetic Private Information Retrieval: Why Code-Based PIR (Usually) Fails}. CRYPTO 2026. Full version, June 10, 2026, \href{https://eprint.iacr.org/2026/1224}{IACR ePrint 2026/1224}.
