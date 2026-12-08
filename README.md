@@ -1,7 +1,5 @@
 # Subpolynomial communication for two-server arithmetic private information retrieval
 
-Runsen WANG · School of Information Science and Technology, ShanghaiTech University
-
 [Read the paper (PDF)](Arithmetic_PIR.pdf) · [LaTeX source](Arithmetic_PIR.tex)
 
 A one-round protocol retrieves one of $N$ replicated field elements with perfect correctness and perfect privacy against either server. Both uploads and both downloads together cost $\exp(O(\sqrt{\log N \cdot \log\log N}))$ field elements in the worst case. The same polynomial-time uniform circuit family works over every finite field.
