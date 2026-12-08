@@ -23,7 +23,7 @@ For the fixed eleven-subset construction, write $F_e=\sum_{d=0}^e\binom{m}{d}$. 
 
 The total field-element cost ratio tends to $3/4$, an asymptotic saving of 25%. The cost remains $O(N^{3/11})$. Under the fixed $b_F$-bit encoding above, the corresponding bit-cost ratio tends to $(1+2b_F)/(1+3b_F)$.
 
-With the paper's growing primes $p<q=\Theta(p)$, the original four-message cost divided by the revised cost is $\Theta(p/\log p)$ at the same parameters. Both versions have $\log C=\Theta(\sqrt{\log N\,\log\log N})$ for this parameter choice.
+With the paper's growing primes $p<q=\Theta(p)$, the original four-message cost divided by the revised cost is $\Theta(p/\log p)$ at the same parameters. Both versions have $\log C=\Theta(\sqrt{\log N \cdot \log\log N})$ for this parameter choice.
 
 ## Research contributions
 
