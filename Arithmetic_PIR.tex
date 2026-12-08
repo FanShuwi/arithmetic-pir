@@ -16,14 +16,14 @@
 \author{Runsen WANG\thanks{Master's student in Computer Science and Technology.
   \href{mailto:wangrs2025@shanghaitech.edu.cn}{\texttt{wangrs2025@shanghaitech.edu.cn}}}\\[2pt]
   {\small School of Information Science and Technology, ShanghaiTech University}}
-\date{3 December 2026}
+\date{3 December 2026\\[-1pt]{\small Revised 9 December 2026 (v0.1.4)}}
 \begin{document}
 \maketitle
 \begin{abstract}
 We construct a one-round, two-server protocol retrieving any one of \(N\) independent field elements using
 \(\exp(O(\sqrt{\log N\,\log\log N}))\) field elements of total communication.
 The same uniform arithmetic circuits work over every finite field, with zero error and perfect privacy against either server.
-Two address shifts isolate integer multiples of the target. An interpolation determinant makes their scales powers of distinct primes, so an integer linear combination recovers the field element in every characteristic. A permutation of fair-bit strings implements each shift without uniform sampling modulo an odd prime.
+Two address shifts isolate integer multiples of the target. For each shift, the servers return one vector sum per bit position of a bucket label. The client selects a bit on which the target's two labels differ. Integer interpolation makes the two scales powers of distinct primes, so an integer linear combination recovers the target in every characteristic. A permutation of fair-bit strings implements each shift.
 \end{abstract}
 
 \section{Statement and model}
@@ -44,7 +44,7 @@ This answers the asymptotic improvement question for the field-element communica
 If the uploads contain \(U\) coordinates in total and the downloads contain \(V\), the AIS cost is \(U+V\) field elements. With a fixed \(b_F\)-bit encoding of \(F\), we can send the same messages in \(U+b_F V\) bits because every upload coordinate is a bit.
 
 \paragraph{Research contributions.}
-Runsen WANG selected the two-server question of Applebaum, Ishai and Shechter and directed the investigation. ChatGPT (Work mode) found the initial eleven-subset construction with \(O(N^{3/11})\) communication and devised its exact sampler using fair bits. OpenAI Codex gave an independent proof of the subpolynomial bound in Theorem~\ref{thm:main} using integer interpolation and B\'ezout's identity. Codex also implemented the circuits, checked selected lemmas in Lean, and drafted the manuscript. ChatGPT (Work mode) independently rederived the general bound and checked the comparison with prior work.
+Runsen WANG selected the two-server question of Applebaum, Ishai and Shechter and directed the investigation. ChatGPT (Work mode) found the initial eleven-subset construction with \(O(N^{3/11})\) communication and devised its exact fair-bit sampler. OpenAI Codex gave an independent proof of the subpolynomial bound in Theorem~\ref{thm:main} using integer interpolation and B\'ezout's identity. Codex implemented the original bucket-sum circuits, checked selected lemmas of that version in Lean, and drafted the manuscript. ChatGPT (Work mode) independently rederived the general bound and checked the comparison with prior work. The shorter replies in~\eqref{eq:answer} are due to Shuwi's observation that a single differing bit distinguishes the two target buckets.
 
 \section{Two integer multiples of a coordinate}
 Fix distinct primes \(p,q\) and put \(L=pq-1\). Take the smallest \(m\ge L\) with \(\binom mL\ge N\); label the positions by the first \(N\) distinct \(L\)-subsets \(S_1,\ldots,S_N\) of \([m]\) in lexicographic order.
@@ -79,21 +79,21 @@ In the integers let \(c=\adj(A)e_h\), numbering coordinates from zero. Then \(Ac
 \end{proof}
 
 \paragraph{Server and client operations.}
-A server holding address \(z\) returns, for each \(b\in\F_p\) and each \(E\subseteq[m]\) with \(|E|\le h\), the element
+Let \(\ell_p=\lceil\log_2p\rceil\). For a bucket label \(b\), let \(\epsilon_k(b)\) be bit \(k\) of its representative in \(\{0,\ldots,p-1\}\), counting from the least significant bit at \(k=0\). At address \(z\), the server returns one vector for each \(0\le k<\ell_p\). Its coordinate at \(E\subseteq[m]\), \(|E|\le h\), is
 \begin{equation}\label{eq:answer}
- Y_{b,E}(z)=\sum_{\{j:b_j(z)=b\}}\ind{E\subseteq S_j}\,x_j\quad\in F .
+ Y_{k,E}(z)=\sum_{j=1}^N\epsilon_k(b_j(z))\,\ind{E\subseteq S_j}\,x_j\quad\in F .
 \end{equation}
-Write \(\beta=b_i(r)\), the target's \emph{left} bucket. The client computes
+On the target, \(T=L=T_h\), so \eqref{eq:nodes} gives \(b_i(r)\ne b_i(r')\). From \(i\) and its coins the client reconstructs both labels and takes their least differing bit \(k\). Set \(\sigma=\epsilon_k(b_i(r))-\epsilon_k(b_i(r'))\in\{-1,1\}\). To subtract the reply with target bit zero from the reply with target bit one, the client computes
 \[
- H_p=\sum_{\substack{E\subseteq S_i\\ |E|\le h}}c_{|E|}
-       \big(Y_{\beta,E}(r)-Y_{\beta,E}(r')\big).
+ H_p=\sigma\sum_{\substack{E\subseteq S_i\\ |E|\le h}}c_{|E|}
+       \big(Y_{k,E}(r)-Y_{k,E}(r')\big).
 \]
 By \eqref{eq:inc}, the coefficient of \(x_j\) is
 \begin{equation}\label{eq:col}
- \big(\ind{b_j(r)=\beta}-\ind{b_j(r')=\beta}\big)g_p(T)
+ \sigma\big(\epsilon_k(b_j(r))-\epsilon_k(b_j(r'))\big)g_p(T)
     =D_p\ind{i=j}.
 \end{equation}
-Indeed, a stationary column appears with equal indicators. Every moving off-target column has zero integer weight by Lemma~\ref{lem:integer}, including the case where the right bucket is selected and the left bucket is different. The target has left indicator one, right indicator zero, and \(T_h=L\). Consequently \(H_p=D_px_i\).
+For a stationary column the bit difference is zero. For a moving off-target column \(g_p(T)=0\) in the integers by Lemma~\ref{lem:integer}, whichever way its bit changes. On the target the bit difference is \(\sigma\), so its coefficient is \(\sigma^2g_p(L)=D_p\). The identity holds over \(\Z\) before mapping into \(F\), giving \(H_p=D_px_i\) in every characteristic.
 
 Repeat the construction with \(p,q\) exchanged, obtaining \(H_q=D_qx_i\) with \(D_q=q^{p(p-1)/2}\). Compute public integers \(u,v\) such that \(uD_p+vD_q=1\). The output \(uH_p+vH_q=x_i\) holds after the canonical map \(\Z\to F\), including when the characteristic divides one of the two scales. All polynomial coefficients and Bézout multipliers are computed as integers by the generator.
 
@@ -112,16 +112,22 @@ Rotation is a permutation on each circle and hence on all \(M\) slots. Taking th
 For each branch \(v_i\ne0\), since \(S_i\) contains an \(a\)-subset. Use independent fair seeds for the two branches. For either server the law of its complete query is the product of the two single-branch marginals from Lemma~\ref{lem:slots}, pushed forward by the fixed binary encodings. This proves equality of the named query distributions for all targets and all field implementations. Equation~\eqref{eq:col} gave correctness for every possible nonzero multiplier and hence every seed.
 
 \section{Cost and uniformity}
-For the branch with addresses modulo \(p\) define
+Write \(F_e=\sum_{d=0}^e\binom md\) and \(\ell_t=\lceil\log_2 t\rceil\). Each server receives one address per branch and sends one vector of subset sums per bit position. The field-element counts per server are
 \[
- U_p=\binom m{p-1}\lceil\log_2p\rceil,\qquad
- V_p=p\sum_{d=0}^{q-1}\binom md .
+ \begin{array}{c@{\qquad}cc}
+ \toprule
+ \text{branch} & \text{upload} & \text{download}\\
+ \midrule
+ p & U_p=\ell_p\binom m{p-1} & V_p=\ell_p F_{q-1}\\[2pt]
+ q & U_q=\ell_q\binom m{q-1} & V_q=\ell_q F_{p-1}\\
+ \bottomrule
+ \end{array}
 \]
-Define \(U_q,V_q\) by exchanging \(p,q\). Each upload has length \(U_p+U_q\); each download has length \(V_p+V_q\). Thus
+Each of the two uploads has length \(U_p+U_q\), and each of the two downloads has length \(V_p+V_q\). The total is
 \begin{equation}\label{eq:cost}
  C=2(U_p+U_q+V_p+V_q).
 \end{equation}
-All buckets and all indicated coordinates are transmitted at every query. Neither database field size nor the outcome of the local randomness changes these lengths.
+The choice of a differing bit is local to the client. Both servers send all bit positions for every query. Relative to the original bucket sums, each download saves \((p-\ell_p)F_{q-1}+(q-\ell_q)F_{p-1}\) field elements. The message lengths depend only on the public parameters.
 
 For explicit parameters, write \(\bits(n)=1+\lfloor\log_2 n\rfloor\) for \(n\ge1\).
 Set \(b=\bits(N)\), \(s=\max(2,\lfloor\sqrt{\lfloor b/\bits(b)\rfloor}\rfloor)\).
@@ -135,11 +141,20 @@ the minimal \(m\) is at most \(\lceil L N^{1/L}\rceil\). Therefore
 \]
 Here the last estimate follows from \(\binom md\le m^d\) in \eqref{eq:cost}. Substitution proves Theorem~\ref{thm:main} for all sufficiently large \(N\); the parameter algorithm is defined for every \(N\ge1\). In particular \(C/N^\epsilon\to0\) for every fixed \(\epsilon>0\).
 
+For the same growing \(p,q,m\), let \(C_{\rm bucket}\) denote the four-message cost with a separate vector for each bucket. Since \(p<q=\Theta(p)\), all four per-branch counts above are \(O((\log p)F_{q-1})\), and \(V_p\) alone has this order. The original \(p\)-branch download similarly dominates up to a constant. Hence
+\[
+ C=\Theta((\log p)F_{q-1}),\qquad C_{\rm bucket}=\Theta(pF_{q-1}),\qquad
+ \frac{C_{\rm bucket}}{C}=\Theta\!\left(\frac{p}{\log p}\right).
+\]
+For this parameter choice the upload alone contains at least
+\(\binom m{q-1}\ge(m/(q-1))^{q-1}\ge p^{q-1}\) coordinates, since \(m\ge pq-1\).
+Thus \(\log C\ge(q-1)\log p=\Omega(s\log s)\). Together with the upper bound, this gives
+\(\log C=\Theta(\sqrt{\log N\,\log\log N})\) for the construction.
+
 The generator can use trial division for \(p,q\) and exact binomial comparisons for \(m\). It enumerates the first \(N\) labels, the address and reply coordinates, and their containment incidences in polynomial time in \(N\). For example \(p^t\) has \(O(t\log p)\) bits. The matrices in Lemma~\ref{lem:integer} have order \(q\) and integer entries of at most \(L+1\) bits. Their minors have \(O(q(L+\log q))\) bits by the determinant bound. Fraction-free determinants and extended Euclid take polynomial time. Integer scalars in the circuits are built by doubling and addition from \(0,1\), with subtraction for signs.
 
-Translate Boolean operations on known bits by \(1-z\) and multiplication for negation and conjunction. Comparisons with the binary target select the desired public label. Bucket arithmetic operates on bit digits; selectors in \eqref{eq:answer} multiply database elements by coefficients. Decoding recomputes \(\beta\) from the index and retained seed. All loops described above can be unrolled with polynomially many gates, also for the naive per-column, per-coordinate accumulation. For an arbitrary fixed field-valued query, the arithmetized selectors still depend on the query alone. Thus the answer is linear in \(x\) even on inputs outside the honest support. The decoder is linear in the answer wires for every fixed index and seed. This also proves the claimed database degree for arbitrary fixed query pairs under the convention in \cite[Def.~2.3, Rem.~3.2, \S5.1]{ais}.
+Translate Boolean operations on known bits by \(1-z\) and multiplication for negation and conjunction. Comparisons with the binary target select the desired public label. Bucket arithmetic produces the bit digits used as coefficients in \eqref{eq:answer}. The decoder recomputes both target buckets from the index and retained seed, selects the first differing bit and orders the subtraction accordingly. All loops described above can be unrolled with polynomially many gates, also for the naive per-column, per-coordinate accumulation. For an arbitrary fixed field-valued query, the arithmetized selectors still depend on the query alone. Thus the answer is linear in \(x\) even on inputs outside the honest support. The decoder is linear in the answer wires for every fixed index and seed. This also proves the claimed database degree for arbitrary fixed query pairs under the convention in \cite[Def.~2.3, Rem.~3.2, \S5.1]{ais}.
 
-\clearpage
 \section{An eleven-subset example}
 For \(P=p^e\), the last \(e\) base-\(p\) digits of \(P-1\) are all \(p-1\), so Lucas's theorem gives \(\binom{T}{P-1}\equiv\ind{T\bmod P=P-1}\pmod p\). Take periods \(P=4\), \(Q=3\) over \(\F_2\), \(\F_3\), respectively. Then \(L=PQ-1=11\) and the incidence orders are \(3\) and \(2\).
 \[
@@ -153,7 +168,11 @@ For \(P=p^e\), the last \(e\) base-\(p\) digits of \(P-1\) are all \(p-1\), so L
 \end{array}
 \]
 For \(h+1\) nodes spaced by \(P\), the determinant in Lemma~\ref{lem:integer} is \(P^{\binom{h+1}{2}}\), giving adjugate scales \(4^3=64\) and \(3^6=729\) here. The table expands \((T-3)(T-7)\) and \((T-2)(T-5)(T-8)/2\) with integer coefficients in the binomial basis. At \(T=11\) these give the smaller scales \(32\) and \(81\), with \(17\cdot81-43\cdot32=1\).
-Writing \(F_e=\sum_{d=0}^e\binom md\), each upload uses \(\binom m3+2\binom m2\) coordinates and each download uses \(2F_2+3F_3\). The total is \(O(N^{3/11})\).
+Let \(A=\binom m3+2\binom m2\) be the length of each upload. Each download uses \(F_2+2F_3\) coordinates, one vector for the bit position modulo \(2\) and two for the bit positions modulo \(3\). The original downloads used \(2F_2+3F_3\) coordinates each. Thus
+\[
+ C=2(A+F_2+2F_3),\qquad C_{\rm bucket}=2(A+2F_2+3F_3).
+\]
+As \(m\to\infty\), both \(A\) and \(F_3\) are asymptotic to \(\binom m3\), while \(F_2=O(m^2)\). The ratio \(C/C_{\rm bucket}\) therefore tends to \(3/4\), a \(25\%\) asymptotic saving in total field elements. The cost is still \(O(N^{3/11})\). Under the fixed \(b_F\)-bit field encoding of Section~1, the corresponding bit-cost ratio tends to \((1+2b_F)/(1+3b_F)\).
 
 \paragraph{Relation to matching-vector PIR.}
 Alon, Beimel and Lasri (ABL) already use the query shift, difference of replies and target-dependent contraction \cite[\S5.2, Protocol~5.4, Thm.~5.5]{abl}. In their notation the two address vectors are \(r,r+u_i\) over the address characteristic \(p_2\); the replies lie in characteristic \(p_1\). For a fixed seed the coefficient of \(x_j\) in the contracted difference is
