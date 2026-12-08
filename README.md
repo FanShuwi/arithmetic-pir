@@ -16,16 +16,16 @@ For distinct address primes $101 \le p < q$, each server returns one vector per 
 
 The client uses fair bits to sample a slot representing a pair of branch addresses. For each target a perfect matching permutes the slots so that the two servers’ target weights differ in both branches, with an absolute difference of one in at least one branch. Each server sees the projection of a uniform slot under the same fixed map, so the distribution of its entire query is independent of the target. The two integer scales obtained after interpolation are coprime. Their signed Bézout combination recovers the target for every seed over every finite database field, including in characteristic two.
 
-Write $F_e=\sum_{d=0}^e\binom{m}{d}$ and $\ell_t=\lceil\log_2 t\rceil$. At the same growing parameters $p,q,m$ and with the same upload encoding, let $W$ be the width of one upload.
+Let C(m, k) denote the number of k-element subsets of an m-element set. Write $F_e=\sum_{d=0}^e C(m,d)$ and $\ell_t=\lceil\log_2 t\rceil$. At the same growing parameters $p,q,m$ and with the same upload encoding, let $W$ be the width of one upload.
 
 | Message (field elements) | Bit-position replies (v0.1.4) | Three-valued replies (v0.1.5) |
 | --- | ---: | ---: |
-| Each of two uploads | $W$ | $W$ |
-| Each of two downloads | $\ell_p F_{q-1}+\ell_q F_{p-1}$ | $F_{q-1}+F_{p-1}$ |
+| Each of two uploads | W | W |
+| Each of two downloads | ℓ<sub>p</sub> F<sub>q−1</sub> + ℓ<sub>q</sub> F<sub>p−1</sub> | F<sub>q−1</sub> + F<sub>p−1</sub> |
 
 Along the paper’s growing-prime sequence, the v0.1.5/v0.1.4 ratio for **two uploads plus two downloads, counted in field elements**, tends to $1/2$. The download-only ratio is asymptotic to $1/\ell_p$. The order of $\log C$ stays the same. If uploads are sent as bits and field elements are encoded in a fixed $b_F$ bits, the four-message bit ratio instead tends to $1/(1+b_F)$.
 
-Both protocols can use either per-digit encoding or joint binary packing. With $t_p=\binom{m}{p-1}$ and $t_q=\binom{m}{q-1}$, their common upload width is $W=t_p\ell_p+t_q\ell_q$ with per-digit encoding, or $W=\lceil\log_2(p^{t_p}q^{t_q})\rceil$ with packing. Only the joint address is transmitted. The fair-bit slot number stays local to the client.
+Both protocols can use either per-digit encoding or joint binary packing. With $t_p=C(m,p-1)$ and $t_q=C(m,q-1)$, their common upload width is $W=t_p\ell_p+t_q\ell_q$ with per-digit encoding, or $W=\lceil\log_2(p^{t_p}q^{t_q})\rceil$ with packing. Only the joint address is transmitted. The fair-bit slot number stays local to the client.
 
 ## Bit-position replies and the eleven-subset example
 
@@ -35,8 +35,8 @@ The fixed eleven-subset construction uses bit-position replies modulo $2$ and $3
 
 | Message | Bucket sums (v0.1.3) | Bit-position sums (v0.1.4) |
 | --- | ---: | ---: |
-| Client to either server, each of two uploads | $\binom{m}{3}+2\binom{m}{2}$ | $\binom{m}{3}+2\binom{m}{2}$ |
-| Either server to client, each of two downloads | $2F_2+3F_3$ | $F_2+2F_3$ |
+| Client to either server, each of two uploads | C(m, 3) + 2C(m, 2) | C(m, 3) + 2C(m, 2) |
+| Either server to client, each of two downloads | 2F<sub>2</sub> + 3F<sub>3</sub> | F<sub>2</sub> + 2F<sub>3</sub> |
 
 The total field-element cost ratio tends to $3/4$, an asymptotic saving of 25%. The cost remains $O(N^{3/11})$. Under the fixed $b_F$-bit encoding above, the corresponding bit-cost ratio tends to $(1+2b_F)/(1+3b_F)$.
 
